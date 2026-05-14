@@ -3,6 +3,37 @@ const generateBtn = document.getElementById("generateBtn");
 const statusText = document.getElementById("statusText");
 
 const resultSection = document.getElementById("resultSection");
+const debugSection = document.getElementById("debugSection");
+const debugText = document.getElementById("debugText");
+
+function setImage(id, src) {
+  const element = document.getElementById(id);
+  if (!element) return;
+
+  const card = element.closest(".result-card");
+
+  if (src) {
+    element.src = src;
+    if (card) card.style.display = "block";
+  } else {
+    if (card) card.style.display = "none";
+  }
+}
+
+function setVideo(id, src) {
+  const element = document.getElementById(id);
+  if (!element) return;
+
+  const card = element.closest(".result-card");
+
+  if (src) {
+    element.src = src;
+    element.load();
+    if (card) card.style.display = "block";
+  } else {
+    if (card) card.style.display = "none";
+  }
+}
 
 form.addEventListener("submit", async function (event) {
   event.preventDefault();
@@ -22,8 +53,11 @@ form.addEventListener("submit", async function (event) {
 
   generateBtn.disabled = true;
   generateBtn.textContent = "Generating...";
-  statusText.textContent = "Running Project1 AI-AdFlow pipeline. This may take a few minutes...";
+  statusText.textContent = "Running Project1 AI-AdFlow pipeline. This may take several minutes...";
   statusText.className = "status-text";
+
+  debugSection.classList.add("hidden");
+  debugText.textContent = "";
 
   try {
     const response = await fetch("/api/generate", {
@@ -34,33 +68,32 @@ form.addEventListener("submit", async function (event) {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error(data);
-      throw new Error(data.error || "Generation failed.");
+      console.error("Generation error:", data);
+
+      let detailMessage = data.error || "Generation failed.";
+
+      if (data.detail) {
+        detailMessage += "\n\nDetail:\n" + data.detail;
+      }
+
+      if (data.stderr) {
+        detailMessage += "\n\nstderr:\n" + data.stderr;
+      }
+
+      if (data.stdout) {
+        detailMessage += "\n\nstdout:\n" + data.stdout;
+      }
+
+      throw new Error(detailMessage);
     }
 
-    document.getElementById("inputImage").src = data.input_url;
+    setImage("inputImage", data.input_url);
+    setImage("bannerImage", data.assets.banner);
+    setImage("posterAImage", data.assets.poster_a);
+    setImage("posterBImage", data.assets.poster_b);
+    setImage("lifestyleImage", data.assets.lifestyle);
 
-    if (data.assets.banner) {
-      document.getElementById("bannerImage").src = data.assets.banner;
-    }
-
-    if (data.assets.poster_a) {
-      document.getElementById("posterAImage").src = data.assets.poster_a;
-    }
-
-    if (data.assets.poster_b) {
-      document.getElementById("posterBImage").src = data.assets.poster_b;
-    }
-
-    if (data.assets.lifestyle) {
-      document.getElementById("lifestyleImage").src = data.assets.lifestyle;
-    }
-
-    const videoElement = document.getElementById("adVideo");
-    if (videoElement && data.assets.ad_video) {
-      videoElement.src = data.assets.ad_video;
-      videoElement.load();
-    }
+    setVideo("adVideo", data.assets.ad_video || data.assets.raw_video);
 
     resultSection.classList.remove("hidden");
 
@@ -71,8 +104,14 @@ form.addEventListener("submit", async function (event) {
 
   } catch (error) {
     console.error(error);
-    statusText.textContent = "Generation failed: " + error.message;
+
+    statusText.textContent = "Generation failed. See debug information below.";
     statusText.className = "status-text error";
+
+    debugText.textContent = error.message;
+    debugSection.classList.remove("hidden");
+    debugSection.scrollIntoView({ behavior: "smooth" });
+
   } finally {
     generateBtn.disabled = false;
     generateBtn.textContent = "Generate Campaign";

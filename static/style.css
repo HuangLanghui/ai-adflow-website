@@ -49,8 +49,7 @@ body {
 
 .generator-section,
 .result-section,
-.analysis-section,
-.copy-section {
+.debug-section {
   padding: 70px 40px;
 }
 
@@ -62,25 +61,20 @@ body {
   background: #f7f3ee;
 }
 
-.analysis-section {
+.debug-section {
   background: #ffffff;
-}
-
-.copy-section {
-  background: #f7f3ee;
 }
 
 .generator-section h2,
 .result-section h2,
-.analysis-section h2,
-.copy-section h2 {
+.debug-section h2 {
   text-align: center;
   font-size: 38px;
   margin-bottom: 18px;
 }
 
 .section-description {
-  max-width: 760px;
+  max-width: 820px;
   margin: 0 auto 36px auto;
   text-align: center;
   font-size: 18px;
@@ -136,6 +130,7 @@ body {
   text-align: center;
   font-size: 15px;
   color: #555555;
+  white-space: pre-wrap;
 }
 
 .status-text.success {
@@ -166,61 +161,24 @@ body {
   margin-bottom: 16px;
 }
 
-.result-card img {
+.result-card img,
+.result-card video {
   width: 100%;
   display: block;
   border-radius: 16px;
   background: #eee;
 }
 
-.info-card {
-  max-width: 850px;
+.debug-section pre {
+  max-width: 1100px;
   margin: 0 auto;
-  background: #f7f3ee;
-  border-radius: 22px;
-  padding: 30px;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.08);
-}
-
-.info-card p {
-  font-size: 18px;
-  margin-bottom: 12px;
-}
-
-.copy-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  max-width: 1150px;
-  margin: 0 auto;
-}
-
-.copy-card {
-  background: white;
-  padding: 28px;
-  border-radius: 22px;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.08);
-}
-
-.copy-card h3 {
-  font-size: 22px;
-  margin-bottom: 14px;
-}
-
-.copy-card .tagline {
-  font-size: 20px;
-  font-weight: bold;
-  margin-bottom: 12px;
-}
-
-.copy-card button {
-  margin-top: 18px;
-  padding: 12px 16px;
-  border: none;
-  border-radius: 12px;
-  background: #1f1f1f;
-  color: white;
-  font-weight: bold;
+  background: #111111;
+  color: #f4f4f4;
+  padding: 24px;
+  border-radius: 18px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font-size: 14px;
 }
 
 .hidden {
@@ -243,8 +201,7 @@ footer {
     font-size: 18px;
   }
 
-  .result-grid,
-  .copy-grid {
+  .result-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -260,15 +217,13 @@ footer {
 
   .generator-section,
   .result-section,
-  .analysis-section,
-  .copy-section {
+  .debug-section {
     padding: 50px 22px;
   }
 
   .generator-section h2,
   .result-section h2,
-  .analysis-section h2,
-  .copy-section h2 {
+  .debug-section h2 {
     font-size: 30px;
   }
 
