@@ -3,8 +3,6 @@ const generateBtn = document.getElementById("generateBtn");
 const statusText = document.getElementById("statusText");
 
 const resultSection = document.getElementById("resultSection");
-const analysisSection = document.getElementById("analysisSection");
-const copySection = document.getElementById("copySection");
 
 form.addEventListener("submit", async function (event) {
   event.preventDefault();
@@ -24,7 +22,7 @@ form.addEventListener("submit", async function (event) {
 
   generateBtn.disabled = true;
   generateBtn.textContent = "Generating...";
-  statusText.textContent = "Generating campaign assets. Please wait...";
+  statusText.textContent = "Running Project1 AI-AdFlow pipeline. This may take a few minutes...";
   statusText.className = "status-text";
 
   try {
@@ -33,47 +31,47 @@ form.addEventListener("submit", async function (event) {
       body: formData
     });
 
-    if (!response.ok) {
-      throw new Error("Generation request failed.");
-    }
-
     const data = await response.json();
 
+    if (!response.ok) {
+      console.error(data);
+      throw new Error(data.error || "Generation failed.");
+    }
+
     document.getElementById("inputImage").src = data.input_url;
-    document.getElementById("bannerImage").src = data.assets.banner;
-    document.getElementById("posterAImage").src = data.assets.poster_a;
-    document.getElementById("posterBImage").src = data.assets.poster_b;
-    document.getElementById("lifestyleImage").src = data.assets.lifestyle;
 
-    document.getElementById("dominantColor").textContent = data.analysis.dominant_color;
-    document.getElementById("material").textContent = data.analysis.material;
-    document.getElementById("visualStyle").textContent = data.analysis.visual_style;
-    document.getElementById("lighting").textContent = data.analysis.lighting;
+    if (data.assets.banner) {
+      document.getElementById("bannerImage").src = data.assets.banner;
+    }
 
-    document.getElementById("professionalTagline").textContent = data.copywriting.professional.tagline;
-    document.getElementById("professionalBody").textContent = data.copywriting.professional.body;
-    document.getElementById("professionalCta").textContent = data.copywriting.professional.cta;
+    if (data.assets.poster_a) {
+      document.getElementById("posterAImage").src = data.assets.poster_a;
+    }
 
-    document.getElementById("emotionalTagline").textContent = data.copywriting.emotional.tagline;
-    document.getElementById("emotionalBody").textContent = data.copywriting.emotional.body;
-    document.getElementById("emotionalCta").textContent = data.copywriting.emotional.cta;
+    if (data.assets.poster_b) {
+      document.getElementById("posterBImage").src = data.assets.poster_b;
+    }
 
-    document.getElementById("promotionalTagline").textContent = data.copywriting.promotional.tagline;
-    document.getElementById("promotionalBody").textContent = data.copywriting.promotional.body;
-    document.getElementById("promotionalCta").textContent = data.copywriting.promotional.cta;
+    if (data.assets.lifestyle) {
+      document.getElementById("lifestyleImage").src = data.assets.lifestyle;
+    }
+
+    const videoElement = document.getElementById("adVideo");
+    if (videoElement && data.assets.ad_video) {
+      videoElement.src = data.assets.ad_video;
+      videoElement.load();
+    }
 
     resultSection.classList.remove("hidden");
-    analysisSection.classList.remove("hidden");
-    copySection.classList.remove("hidden");
 
-    statusText.textContent = "Campaign generated successfully.";
+    statusText.textContent = "Project1 campaign generated successfully.";
     statusText.className = "status-text success";
 
     resultSection.scrollIntoView({ behavior: "smooth" });
 
   } catch (error) {
     console.error(error);
-    statusText.textContent = "Generation failed. Please try again.";
+    statusText.textContent = "Generation failed: " + error.message;
     statusText.className = "status-text error";
   } finally {
     generateBtn.disabled = false;

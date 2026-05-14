@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
+.env
 uploads/
 outputs/
-.env
+outputs copy/

@@ -3,3 +3,10 @@ uvicorn[standard]
 python-multipart
 pillow
 numpy
+python-dotenv
+openai
+moviepy
+imageio
+imageio-ffmpeg
+pydantic
+requests
