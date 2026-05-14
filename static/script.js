@@ -35,6 +35,24 @@ function setVideo(id, src) {
   }
 }
 
+async function readResponseSafely(response) {
+  const text = await response.text();
+
+  try {
+    return {
+      isJson: true,
+      data: JSON.parse(text),
+      raw: text
+    };
+  } catch (error) {
+    return {
+      isJson: false,
+      data: null,
+      raw: text
+    };
+  }
+}
+
 form.addEventListener("submit", async function (event) {
   event.preventDefault();
 
@@ -65,35 +83,51 @@ form.addEventListener("submit", async function (event) {
       body: formData
     });
 
-    const data = await response.json();
+    const parsed = await readResponseSafely(response);
 
     if (!response.ok) {
-      console.error("Generation error:", data);
+      let errorMessage = "";
 
-      let detailMessage = data.error || "Generation failed.";
+      if (parsed.isJson && parsed.data) {
+        errorMessage += parsed.data.error || "Generation failed.";
 
-      if (data.detail) {
-        detailMessage += "\n\nDetail:\n" + data.detail;
+        if (parsed.data.detail) {
+          errorMessage += "\n\nDetail:\n" + parsed.data.detail;
+        }
+
+        if (parsed.data.stderr) {
+          errorMessage += "\n\nstderr:\n" + parsed.data.stderr;
+        }
+
+        if (parsed.data.stdout) {
+          errorMessage += "\n\nstdout:\n" + parsed.data.stdout;
+        }
+      } else {
+        errorMessage += "The server returned a non-JSON error page.\n\n";
+        errorMessage += "This usually means the backend crashed, timed out, or Render returned an HTML error page.\n\n";
+        errorMessage += "Raw server response:\n\n";
+        errorMessage += parsed.raw.slice(0, 3000);
       }
 
-      if (data.stderr) {
-        detailMessage += "\n\nstderr:\n" + data.stderr;
-      }
-
-      if (data.stdout) {
-        detailMessage += "\n\nstdout:\n" + data.stdout;
-      }
-
-      throw new Error(detailMessage);
+      throw new Error(errorMessage);
     }
 
-    setImage("inputImage", data.input_url);
-    setImage("bannerImage", data.assets.banner);
-    setImage("posterAImage", data.assets.poster_a);
-    setImage("posterBImage", data.assets.poster_b);
-    setImage("lifestyleImage", data.assets.lifestyle);
+    if (!parsed.isJson) {
+      throw new Error(
+        "Expected JSON, but the server returned HTML/text:\n\n" +
+        parsed.raw.slice(0, 3000)
+      );
+    }
 
-    setVideo("adVideo", data.assets.ad_video || data.assets.raw_video);
+    const data = parsed.data;
+
+    setImage("inputImage", data.input_url);
+    setImage("bannerImage", data.assets?.banner);
+    setImage("posterAImage", data.assets?.poster_a);
+    setImage("posterBImage", data.assets?.poster_b);
+    setImage("lifestyleImage", data.assets?.lifestyle);
+
+    setVideo("adVideo", data.assets?.ad_video || data.assets?.raw_video);
 
     resultSection.classList.remove("hidden");
 
